@@ -1,0 +1,4 @@
+# Include the timetable web interface in GitHub language statistics.
+src/main/resources/templates/*.html linguist-detectable=true
+src/main/resources/static/*.css linguist-detectable=true
+src/main/resources/static/*.js linguist-detectable=true
