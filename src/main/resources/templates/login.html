@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{login.title})}">
+<body>
+<main id="main" class="auth">
+  <section class="auth-visual" aria-hidden="true">
+    <div class="preview-calendar">
+      <div class="preview-heading"><span>▦</span><span></span><span></span></div>
+      <div class="preview-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <section class="auth-panel">
+    <h1 th:text="#{login.title}"></h1>
+    <p class="lede" th:text="#{login.lede}"></p>
+    <div th:replace="~{partials :: notices}"></div>
+    <p class="notice bad" role="alert" th:if="${param.error}" th:text="#{login.invalid}"></p>
+    <p class="notice good" role="status" th:if="${param.logout}" th:text="#{login.signedOut}"></p>
+    <form th:action="@{/login}" method="post" class="form-stack">
+      <label><span th:text="#{field.username}"></span><input name="username" autocomplete="username" required maxlength="32"></label>
+      <label><span th:text="#{field.password}"></span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" th:text="#{login.button}"></button>
+    </form>
+    <a class="text-link" th:href="@{/register}" th:text="#{register.title}"></a>
+    <details th:if="${demo}" class="demo-credentials">
+      <summary th:text="#{demo.accounts}"></summary>
+      <code>admin / DemoAdmin26!</code><code>teacher / DemoTeacher26!</code><code>student / DemoStudent26!</code>
+    </details>
+  </section>
+</main>
+</body></html>

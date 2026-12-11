@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{error.title})}">
+<body>
+<main id="main" class="page">
+  <section class="card error-panel">
+    <h1 th:text="#{error.title}"></h1>
+    <p th:text="${failure != null ? #messages.msg(failure) : #messages.msg(status != null and status == 404 ? 'error.missing' : 'error.generic')}"></p>
+    <a class="primary" th:href="@{/}" th:text="#{home}"></a>
+  </section>
+</main>
+</body></html>

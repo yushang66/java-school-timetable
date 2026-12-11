@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::main}, #{nav.schedule})}">
+<body>
+<main id="main" class="page">
+  <div class="page-heading">
+    <div><h1 th:text="#{nav.schedule}"></h1><p class="lede" th:text="#{schedule.lede}"></p></div>
+    <form sec:authorize="hasRole('ADMIN')" method="post" th:action="@{/admin/generate}" th:attr="data-confirm=#{generate.confirm}">
+      <button class="primary" th:text="#{generate.button}"></button>
+    </form>
+  </div>
+  <div th:replace="~{partials :: notices}"></div>
+  <section class="card schedule">
+    <form class="filters" th:action="@{/schedule}" method="get">
+      <label class="search"><span th:text="#{search}"></span>
+        <input name="q" maxlength="100" th:value="${q}" th:placeholder="#{schedule.searchHint}">
+      </label>
+      <label><span th:text="#{field.day}"></span><select name="day">
+        <option value="0" th:text="#{all}"></option>
+        <option th:each="day : ${days}" th:value="${day}" th:selected="${selectedDay == day}" th:text="${#messages.msg('day.' + day)}"></option>
+      </select></label>
+      <label sec:authorize="!hasRole('STUDENT')"><span th:text="#{field.classId}"></span><select name="classId">
+        <option value="0" th:text="#{all}"></option>
+        <option th:each="item : ${classes}" th:value="${item.id}" th:selected="${selectedClass == item.id}" th:text="${item.label}"></option>
+      </select></label>
+      <label sec:authorize="!hasRole('TEACHER')"><span th:text="#{field.teacherId}"></span><select name="teacherId">
+        <option value="0" th:text="#{all}"></option>
+        <option th:each="item : ${teachers}" th:value="${item.id}" th:selected="${selectedTeacher == item.id}" th:text="${item.label}"></option>
+      </select></label>
+      <label class="sort-field"><span th:text="#{sort}"></span><select name="sort">
+        <option value="time" th:selected="${sort == 'time'}" th:text="#{sort.time}"></option>
+        <option value="subject" th:selected="${sort == 'subject'}" th:text="#{field.subjectId}"></option>
+        <option value="class" th:selected="${sort == 'class'}" th:text="#{field.classId}"></option>
+      </select></label>
+      <button class="secondary" th:text="#{apply}"></button>
+      <a th:href="@{/schedule}" class="reset" th:text="#{reset}"></a>
+    </form>
+    <div class="table-top"><h2 th:text="#{schedule.week}"></h2>
+      <span class="muted" th:text="#{schedule.count(${lessons.size()})}"></span>
+    </div>
+    <p th:if="${lessons.isEmpty()}" class="empty" th:text="#{schedule.empty}"></p>
+    <div class="table-scroll" th:unless="${lessons.isEmpty()}">
+      <table>
+        <thead><tr>
+          <th th:text="#{field.day}"></th><th th:text="#{field.slot}"></th><th th:text="#{field.classId}"></th>
+          <th th:text="#{field.subjectId}"></th><th th:text="#{field.teacherId}"></th><th th:text="#{field.roomId}"></th>
+          <th sec:authorize="hasRole('ADMIN')" th:text="#{actions}"></th>
+        </tr></thead>
+        <tbody><tr th:each="lesson : ${lessons}">
+          <td><span class="day-chip" th:text="${#messages.msg('day.' + lesson.day)}"></span></td>
+          <td><strong th:text="${lesson.slot}"></strong><span class="slot-time" th:text="${times[lesson.slot - 1]}"></span></td>
+          <td th:text="${lesson.className}"></td><td><strong th:text="${lesson.subject}"></strong></td>
+          <td th:text="${lesson.teacher}"></td><td th:text="${lesson.room}"></td>
+          <td sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/lessons(id=${lesson.id})}" th:text="#{edit}"></a>
+            <span class="muted" th:if="${lesson.pinned}" th:text="#{field.pinned}"></span>
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body></html>

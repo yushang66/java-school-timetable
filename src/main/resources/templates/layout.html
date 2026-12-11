@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content, title)" th:lang="${language ?: 'ru'}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · ' + #{app.name}">School timetable</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+  <script defer th:src="@{/app.js}"></script>
+</head>
+<body>
+<a class="skip" href="#main" th:text="#{skip}"></a>
+<div class="shell" sec:authorize="isAuthenticated()">
+  <aside class="rail">
+    <a class="brand" th:href="@{/schedule}">
+      <span class="brand-icon" aria-hidden="true">▦</span>
+      <span th:text="#{app.name}"></span>
+    </a>
+    <nav th:aria-label="#{nav.label}">
+      <a th:href="@{/schedule}" th:classappend="${languagePath == '/schedule'} ? 'active'"
+         th:attr="aria-current=${languagePath == '/schedule'} ? 'page' : null"><span aria-hidden="true">▤</span> <span th:text="#{nav.schedule}"></span></a>
+      <a th:href="@{/admin}" th:classappend="${languagePath != null and languagePath.startsWith('/admin')} ? 'active'"
+         th:attr="aria-current=${languagePath != null and languagePath.startsWith('/admin')} ? 'page' : null"
+         sec:authorize="hasRole('ADMIN')"><span aria-hidden="true">▥</span> <span th:text="#{nav.admin}"></span></a>
+      <a th:href="@{/statistics}" th:classappend="${languagePath == '/statistics'} ? 'active'"
+         th:attr="aria-current=${languagePath == '/statistics'} ? 'page' : null"><span aria-hidden="true">▧</span> <span th:text="#{nav.stats}"></span></a>
+      <a th:href="@{/about}" th:classappend="${languagePath == '/about'} ? 'active'"
+         th:attr="aria-current=${languagePath == '/about'} ? 'page' : null"><span aria-hidden="true">◎</span> <span th:text="#{nav.about}"></span></a>
+    </nav>
+    <div class="profile">
+      <div class="avatar" aria-hidden="true">✦</div>
+      <div><strong sec:authentication="name"></strong>
+        <small sec:authorize="hasRole('ADMIN')" th:text="#{role.ADMIN}"></small>
+        <small sec:authorize="hasRole('TEACHER')" th:text="#{role.TEACHER}"></small>
+        <small sec:authorize="hasRole('STUDENT')" th:text="#{role.STUDENT}"></small>
+      </div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div th:replace="~{partials :: languages}"></div>
+      <form th:action="@{/logout}" method="post"><button class="ghost" th:text="#{logout}"></button></form>
+    </header>
+    <main th:replace="${content}"></main>
+  </div>
+</div>
+<div class="public-shell" sec:authorize="isAnonymous()">
+  <header class="public-header">
+    <a class="brand" th:href="@{/login}"><span class="brand-icon" aria-hidden="true">▦</span><span th:text="#{app.name}"></span></a>
+    <div th:replace="~{partials :: languages}"></div>
+  </header>
+  <main th:replace="${content}"></main>
+</div>
+</body>
+</html>

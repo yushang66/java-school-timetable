@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{nav.about})}">
+<body>
+<main id="main" class="page">
+  <div class="page-heading"><div><h1 th:text="#{nav.about}"></h1><p class="lede" th:text="#{about.course}"></p></div></div>
+  <article class="card author">
+    <div class="avatar author-avatar" aria-hidden="true">Я</div>
+    <div><h2 th:text="#{about.name}"></h2><p class="muted" th:text="#{about.school}"></p></div>
+    <dl>
+      <dt th:text="#{about.group}"></dt><dd>ТРПО24-2</dd>
+      <dt th:text="#{about.supervisor}"></dt><dd>Эбрахим Али</dd>
+      <dt th:text="#{about.dates}"></dt><dd th:text="#{about.dateValue}"></dd>
+      <dt th:text="#{about.experience}"></dt><dd th:text="#{about.description}"></dd>
+      <dt th:text="#{about.contact}"></dt><dd th:text="${authorContact != null and !authorContact.isBlank() ? authorContact : #messages.msg('about.contactMissing')}"></dd>
+    </dl>
+  </article>
+</main>
+</body></html>

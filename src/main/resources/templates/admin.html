@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{nav.admin})}">
+<body>
+<main id="main" class="page">
+  <div class="page-heading">
+    <div><h1 th:text="#{nav.admin}"></h1><p class="lede" th:text="#{admin.lede}"></p></div>
+    <form method="post" th:action="@{/admin/generate}" th:attr="data-confirm=#{generate.confirm}">
+      <button class="primary" th:text="#{generate.button}"></button>
+    </form>
+  </div>
+  <nav class="tabs" th:aria-label="#{nav.admin}">
+    <a th:each="name : ${sectionNames}" th:text="${#messages.msg('section.' + name)}" th:href="@{/admin/{name}(name=${name})}"
+       th:attr="aria-current=${name == section} ? 'page' : null"></a>
+  </nav>
+  <div th:replace="~{partials :: notices}"></div>
+  <div class="admin-grid">
+    <section class="card">
+      <div class="table-top"><h2 th:text="${#messages.msg('section.' + section)}"></h2>
+        <span class="muted" th:text="#{schedule.count(${rows.size()})}"></span></div>
+      <p class="empty" th:if="${rows.isEmpty()}" th:text="#{empty}"></p>
+      <div class="table-scroll" th:unless="${rows.isEmpty()}">
+        <table>
+          <thead><tr><th th:each="key : ${columns}" th:text="${#messages.msg('field.' + key)}"></th><th th:text="#{actions}"></th></tr></thead>
+          <tbody><tr th:each="row : ${rows}" th:classappend="${editId != null and row.id == editId} ? 'selected'">
+            <td th:each="cell : ${row.cells}" th:text="${(section == 'availability' or section == 'lessons' or section == 'users') and #strings.startsWith(cell, '@') and #messages.msgOrNull(cell.substring(1)) != null ? #messages.msg(cell.substring(1)) : cell}"></td>
+            <td class="row-actions">
+              <a th:href="@{/admin/{name}(name=${section},id=${row.id})}" th:text="#{edit}"></a>
+              <form method="post" th:action="@{/admin/{name}/delete(name=${section})}" th:attr="data-confirm=#{delete.confirm}">
+                <input type="hidden" name="id" th:value="${row.id}">
+                <button class="danger" th:text="#{delete}"></button>
+              </form>
+            </td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card side-form" id="editor">
+      <h2 th:text="${editId == null} ? #{add} : #{edit}"></h2>
+      <p class="muted" th:if="${section == 'users'}" th:text="#{users.fields}"></p>
+      <p class="muted" th:if="${section == 'lessons'}" th:text="#{lessons.help}"></p>
+      <form method="post" class="form-stack" th:action="@{/admin/{name}/save(name=${section})}">
+        <input type="hidden" name="id" th:if="${editId != null}" th:value="${editId}">
+        <div th:each="field : ${fields}" th:switch="${field.type}">
+          <label th:case="'select'"><span th:text="${#messages.msg('field.' + field.caption)}"></span>
+            <select th:name="${field.key}" th:required="${field.required}">
+              <option value="" th:text="#{select.one}"></option>
+              <option th:each="choice : ${field.options}" th:value="${choice.value}"
+                th:selected="${values.get(field.key) != null and values.get(field.key).toString() == choice.value}"
+                th:text="${choice.localized ? #messages.msg(choice.label) : choice.label}"></option>
+            </select>
+          </label>
+          <label th:case="'checkbox'" class="checkbox"><input type="checkbox" name="pinned"
+              th:checked="${values.get('pinned') != null and values.get('pinned').toString() != 'false'}"><span th:text="#{field.pinned}"></span></label>
+          <label th:case="'number'"><span th:text="${#messages.msg('field.' + field.caption)}"></span>
+            <input type="number" th:name="${field.key}" th:required="${field.required}" th:min="${field.min}" th:max="${field.max}" th:value="${values.get(field.key)}">
+          </label>
+          <label th:case="*"><span th:text="${#messages.msg('field.' + field.caption)}"></span>
+            <input th:type="${field.type}" th:name="${field.key}" th:required="${field.required or (field.type == 'password' and editId == null)}"
+                   th:maxlength="${field.max}" th:value="${field.type == 'password' ? null : values.get(field.key)}">
+          </label>
+        </div>
+        <button class="primary" th:text="#{save}"></button>
+        <a th:if="${editId != null}" th:href="@{/admin/{name}(name=${section})}" th:text="#{cancel}"></a>
+      </form>
+    </section>
+  </div>
+</main>
+</body></html>

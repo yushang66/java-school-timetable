@@ -1,0 +1,15 @@
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="languages" class="languages" th:aria-label="#{language}">
+  <a th:href="@{${languagePath == null or #strings.isEmpty(languagePath) ? '/' : languagePath}(lang=ru)}"
+     th:attr="aria-current=${language == 'ru'} ? 'true' : null" lang="ru" aria-label="Русский">RU</a>
+  <a th:href="@{${languagePath == null or #strings.isEmpty(languagePath) ? '/' : languagePath}(lang=zh)}"
+     th:attr="aria-current=${language == 'zh'} ? 'true' : null" lang="zh" aria-label="中文">中文</a>
+  <a th:href="@{${languagePath == null or #strings.isEmpty(languagePath) ? '/' : languagePath}(lang=en)}"
+     th:attr="aria-current=${language == 'en'} ? 'true' : null" lang="en" aria-label="English">EN</a>
+</div>
+<div th:fragment="notices">
+  <p class="notice bad" role="alert" th:if="${failure}" th:text="${#messages.msg(failure)}"></p>
+  <p class="notice good" role="status" th:if="${success}" th:text="${#messages.msg(success)}"></p>
+  <p class="notice good" role="status" th:if="${generated != null}" th:text="#{notice.generated(${generated})}"></p>
+</div>
+</body></html>

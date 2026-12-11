@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{register.title})}">
+<body>
+<main id="main" class="auth compact">
+  <section class="auth-panel">
+    <h1 th:text="#{register.title}"></h1>
+    <p class="lede" th:text="#{register.lede}"></p>
+    <div th:replace="~{partials :: notices}"></div>
+    <p th:if="${classes.isEmpty()}" class="notice" th:text="#{register.noClasses}"></p>
+    <form th:unless="${classes.isEmpty()}" th:action="@{/register}" method="post" class="form-stack">
+      <label><span th:text="#{field.username}"></span>
+        <input name="username" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,32}" minlength="3" maxlength="32" required th:value="${submittedUsername}">
+      </label>
+      <label><span th:text="#{field.password}"></span>
+        <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      </label>
+      <label><span th:text="#{field.classId}"></span>
+        <select name="classId" required><option value="" th:text="#{select.one}"></option>
+          <option th:each="item : ${classes}" th:value="${item.id}" th:text="${item.label}"></option>
+        </select>
+      </label>
+      <button class="primary" th:text="#{register.button}"></button>
+    </form>
+    <a class="text-link" th:href="@{/login}" th:text="#{login.button}"></a>
+  </section>
+</main>
+</body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::main}, #{nav.stats})}">
+<body>
+<main id="main" class="page">
+  <div class="page-heading"><div><h1 th:text="#{nav.stats}"></h1><p class="lede" th:text="#{stats.lede}"></p></div></div>
+  <section class="metric-grid">
+    <article class="card metric"><span th:text="#{stats.users}"></span><strong th:text="${stats.users}"></strong></article>
+    <article class="card metric"><span th:text="#{stats.lessons}"></span><strong th:text="${stats.lessons}"></strong></article>
+    <article class="card metric"><span th:text="#{stats.gaps}"></span><strong th:text="#{stats.minutes(${stats.waitingMinutes})}"></strong></article>
+  </section>
+  <section class="card bars"><h2 th:text="#{stats.days}"></h2>
+    <div class="bar-row" th:each="day : ${stats.days}">
+      <span th:text="${#messages.msg('day.' + day.day)}"></span>
+      <div class="bar-track" aria-hidden="true"><span th:style="'width:' + ${day.percent} + '%'"></span></div>
+      <strong th:text="${day.count}"></strong>
+    </div>
+  </section>
+</main>
+</body></html>
